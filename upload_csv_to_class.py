@@ -1,9 +1,12 @@
 from fastapi import FastAPI , UploadFile
 import csv
 import io
-from Soldiers.class_soldiers import Soldier
+from logic_add_soldiers import upload , add_soldier , add_room
+from Residential_houses.class_houses import House
+
 app = FastAPI()
-lisr_soldiers = []
+
+
 
 @app.post("/upload-csv")
 def upload_csv(file: UploadFile):
@@ -16,10 +19,14 @@ def upload_csv(file: UploadFile):
     reader = csv.reader(io.StringIO(content))
     next(reader)
     rows = list(reader)
+    upload_km = upload(rows)
+    
+    room = add_soldier(upload_km)
+    house = add_room(room)
 
+    return house
 
-    for r in rows:
-        a = Soldier(r[0],r[1],r[2],r[3],r[4],r[5])
-        lisr_soldiers.append(a)
-
-    return lisr_soldiers
+@app.get("/print_list_soldiers")
+def print_list_soldiers():
+    house = House()
+    print(house.rooms)
